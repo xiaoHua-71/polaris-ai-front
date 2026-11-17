@@ -1,6 +1,6 @@
 # Polaris AI Front
 
-北极星前端骨架，用于验证 [polaris-ai](../polaris-ai) 的 Spring AI 接口链路，并为后续的多轮对话、流式输出提供页面载体。
+北极星前端骨架，用于验证 [polaris-ai](../polaris-ai) 的 Spring AI 接口链路：多轮流式对话、结构化抽取、工具对话。
 
 ## 技术栈
 
@@ -53,13 +53,15 @@ polaris-ai-front
 ├── src
 │   ├── api
 │   │   ├── client.ts          # Axios 实例、统一错误、baseURL=/api
-│   │   ├── chat.ts            # /hello、同步 /chat 接口封装
+│   │   ├── chat.ts            # /hello、/chat、/chat/tools、/chat/extract 封装
 │   │   └── chatStream.ts      # /chat/stream SSE 流式接口
 │   ├── components
 │   │   ├── AppShell.tsx       # 顶栏、导航、页脚
 │   │   └── BackendStatus.tsx  # 后端连通性检测
 │   ├── pages
 │   │   ├── ChatPage.tsx       # 多轮流式对话页
+│   │   ├── ToolChatPage.tsx   # 工具对话页（同步）
+│   │   ├── ExtractPage.tsx    # 结构化抽取页
 │   │   └── AboutPage.tsx      # 项目进度与技术栈
 │   ├── stores
 │   │   └── chatStore.ts       # 会话 ID、消息持久化、流状态与取消
@@ -82,6 +84,9 @@ POST /api/chat/stream -> SSE: delta { "content": "..." },
                          done { "conversationId": "..." },
                          error { "message": "..." }
 POST /api/chat       -> { "content": "..." }     // 同步备用，请求含 message、conversationId
+POST /api/chat/tools -> { "content": "..." }     // 工具对话，请求同上
+POST /api/chat/extract -> { "name": ..., "age": ..., "city": ..., "occupation": ... }
+                                                    // 无记忆；400 参数错误，422 解析失败/全空
 ```
 
 前端为每个会话维护稳定的 `conversationId`，并在本地保存已展示消息；刷新后恢复当前会话。发送过程中可停止生成，停止后保留已收到的部分文本。assistant 回复按 Markdown/GFM 渲染；流式主链路使用原生 `fetch` + `ReadableStream`。
@@ -92,8 +97,17 @@ POST /api/chat       -> { "content": "..." }     // 同步备用，请求含 mes
 
 - ✅ 工程骨架：路由、布局、API 层、Zustand 状态、Ant Design 主题
 - ✅ 多轮流式对话：`POST /api/chat/stream`，支持停止生成与本地展示记录
+- ✅ 结构化抽取：`POST /api/chat/extract`，字段展示 + 原始 JSON + 400/422 中文提示
+- ✅ 工具对话：`POST /api/chat/tools`，模型自主调用时间 / 计算工具
 - ✅ 后端连通性状态灯：调用 `GET /api/hello`
-- ⬜ 结构化输出、工具调用、RAG、MCP 页面（依赖后端 M4–M7）
+- ⬜ RAG、MCP 页面（依赖后端 M6–M7）
+
+## M4 / M5 页面验收
+
+- 页面：`/extract`（结构化抽取）、`/tools`（工具对话）。
+- 涉及 `src/types/api.ts`、`src/api/chat.ts`、`src/pages/ExtractPage.tsx`、`src/pages/ToolChatPage.tsx`、`App.tsx`、`AppShell.tsx`。
+- 2026-11-17：`npm run lint` 与 `npm run build` 均通过；通过 Vite 代理实测 `/api/chat/extract`（200 / 422）与 `/api/chat/tools`（200，时间 + 计算均正确）。
+- 浏览器内点击级验收仍建议按 [6-结构化抽取](docs/6-结构化抽取.md) 与 [7-工具对话](docs/7-工具对话.md) 的清单执行。
 
 ## M3 流式改造验收
 

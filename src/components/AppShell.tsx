@@ -1,4 +1,10 @@
-import { CompassOutlined, CommentOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import {
+  CompassOutlined,
+  CommentOutlined,
+  FileSearchOutlined,
+  InfoCircleOutlined,
+  ToolOutlined,
+} from '@ant-design/icons'
 import { Layout, Menu, Typography } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import BackendStatus from '@/components/BackendStatus'
@@ -8,6 +14,8 @@ const CURRENT_YEAR = new Date().getFullYear()
 
 const NAV_ITEMS = [
   { key: '/', icon: <CommentOutlined />, label: '对话' },
+  { key: '/tools', icon: <ToolOutlined />, label: '工具对话' },
+  { key: '/extract', icon: <FileSearchOutlined />, label: '结构化抽取' },
   { key: '/about', icon: <InfoCircleOutlined />, label: '关于' },
 ]
 

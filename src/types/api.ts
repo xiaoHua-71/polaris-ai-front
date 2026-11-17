@@ -12,6 +12,17 @@ export interface ChatResponse {
   content: string
 }
 
+export interface ExtractRequest {
+  message: string
+}
+
+export interface ExtractedPerson {
+  name: string | null
+  age: number | null
+  city: string | null
+  occupation: string | null
+}
+
 export interface ChatStreamDelta {
   content: string
 }

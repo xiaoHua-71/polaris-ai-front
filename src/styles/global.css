@@ -394,6 +394,44 @@ body {
   font-size: 11px;
 }
 
+.extract-page {
+  padding-bottom: 24px;
+  overflow-y: auto;
+}
+
+.extract-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 0;
+}
+
+.extract-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.extract-result {
+  margin-top: 4px;
+  box-shadow: 0 4px 16px rgba(24, 39, 75, 0.04);
+}
+
+.extract-json {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f8fb;
+  color: #3c4657;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 .about-page {
   flex: 1;
   min-height: 0;

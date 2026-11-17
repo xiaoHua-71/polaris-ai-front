@@ -1,5 +1,11 @@
 import { apiClient } from '@/api/client'
-import type { ChatRequest, ChatResponse, HelloResponse } from '@/types/api'
+import type {
+  ChatRequest,
+  ChatResponse,
+  ExtractRequest,
+  ExtractedPerson,
+  HelloResponse,
+} from '@/types/api'
 
 export async function fetchHello(): Promise<HelloResponse> {
   const { data } = await apiClient.get<HelloResponse>('/hello')
@@ -8,5 +14,15 @@ export async function fetchHello(): Promise<HelloResponse> {
 
 export async function postChat(payload: ChatRequest): Promise<ChatResponse> {
   const { data } = await apiClient.post<ChatResponse>('/chat', payload)
+  return data
+}
+
+export async function postChatTools(payload: ChatRequest): Promise<ChatResponse> {
+  const { data } = await apiClient.post<ChatResponse>('/chat/tools', payload)
+  return data
+}
+
+export async function postExtract(payload: ExtractRequest): Promise<ExtractedPerson> {
+  const { data } = await apiClient.post<ExtractedPerson>('/chat/extract', payload)
   return data
 }
