@@ -5,6 +5,8 @@ import type {
   ExtractRequest,
   ExtractedPerson,
   HelloResponse,
+  RagRequest,
+  RagResponse,
 } from '@/types/api'
 
 export async function fetchHello(): Promise<HelloResponse> {
@@ -14,6 +16,11 @@ export async function fetchHello(): Promise<HelloResponse> {
 
 export async function postChat(payload: ChatRequest): Promise<ChatResponse> {
   const { data } = await apiClient.post<ChatResponse>('/chat', payload)
+  return data
+}
+
+export async function postRagChat(payload: RagRequest): Promise<RagResponse> {
+  const { data } = await apiClient.post<RagResponse>('/rag/chat', { message: payload.message })
   return data
 }
 

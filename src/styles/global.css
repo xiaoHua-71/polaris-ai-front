@@ -364,6 +364,52 @@ body {
   margin: 0 0 12px;
 }
 
+.rag-sources {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f5;
+}
+
+.rag-source-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.rag-source {
+  padding: 9px 10px;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.rag-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.rag-source-meta .ant-tag {
+  margin-inline-end: 0;
+}
+
+.rag-score-note,
+.rag-no-sources {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.rag-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 42px;
+}
+
 .chat-composer {
   margin: 0 0 18px;
   padding: 10px 12px 8px;

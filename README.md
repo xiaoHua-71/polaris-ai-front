@@ -1,6 +1,6 @@
 # Polaris AI Front
 
-北极星前端骨架，用于验证 [polaris-ai](../polaris-ai) 的 Spring AI 接口链路：多轮流式对话、结构化抽取、工具对话。
+北极星前端骨架，用于验证 [polaris-ai](../polaris-ai) 的 Spring AI 接口链路：多轮流式对话、结构化抽取、工具对话与 RAG 知识库问答。
 
 ## 技术栈
 
@@ -53,7 +53,7 @@ polaris-ai-front
 ├── src
 │   ├── api
 │   │   ├── client.ts          # Axios 实例、统一错误、baseURL=/api
-│   │   ├── chat.ts            # /hello、/chat、/chat/tools、/chat/extract 封装
+│   │   ├── chat.ts            # /hello、/chat、/chat/tools、/chat/extract、/rag/chat 封装
 │   │   └── chatStream.ts      # /chat/stream SSE 流式接口
 │   ├── components
 │   │   ├── AppShell.tsx       # 顶栏、导航、页脚
@@ -62,6 +62,7 @@ polaris-ai-front
 │   │   ├── ChatPage.tsx       # 多轮流式对话页
 │   │   ├── ToolChatPage.tsx   # 工具对话页（同步）
 │   │   ├── ExtractPage.tsx    # 结构化抽取页
+│   │   ├── RagChatPage.tsx    # RAG 知识库问答页
 │   │   └── AboutPage.tsx      # 项目进度与技术栈
 │   ├── stores
 │   │   └── chatStore.ts       # 会话 ID、消息持久化、流状态与取消
@@ -87,6 +88,7 @@ POST /api/chat       -> { "content": "..." }     // 同步备用，请求含 mes
 POST /api/chat/tools -> { "content": "..." }     // 工具对话，请求同上
 POST /api/chat/extract -> { "name": ..., "age": ..., "city": ..., "occupation": ... }
                                                     // 无记忆；400 参数错误，422 解析失败/全空
+POST /api/rag/chat -> { "content": "...", "sources": [...] } // 无记忆；请求仅含 message
 ```
 
 前端为每个会话维护稳定的 `conversationId`，并在本地保存已展示消息；刷新后恢复当前会话。发送过程中可停止生成，停止后保留已收到的部分文本。assistant 回复按 Markdown/GFM 渲染；流式主链路使用原生 `fetch` + `ReadableStream`。
@@ -99,8 +101,9 @@ POST /api/chat/extract -> { "name": ..., "age": ..., "city": ..., "occupation": 
 - ✅ 多轮流式对话：`POST /api/chat/stream`，支持停止生成与本地展示记录
 - ✅ 结构化抽取：`POST /api/chat/extract`，字段展示 + 原始 JSON + 400/422 中文提示
 - ✅ 工具对话：`POST /api/chat/tools`，模型自主调用时间 / 计算工具
+- ✅ RAG 知识库问答：`POST /api/rag/chat`，同步回答 + 检索来源；无多轮记忆
 - ✅ 后端连通性状态灯：调用 `GET /api/hello`
-- ⬜ RAG、MCP 页面（依赖后端 M6–M7）
+- ⬜ MCP 页面（依赖后端 M7）
 
 ## M4 / M5 页面验收
 

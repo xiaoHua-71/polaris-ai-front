@@ -12,6 +12,22 @@ export interface ChatResponse {
   content: string
 }
 
+export interface RagRequest {
+  message: string
+}
+
+export interface RagSource {
+  source: string
+  title: string
+  chunkIndex: number | null
+  score: number | null
+}
+
+export interface RagResponse {
+  content: string
+  sources: RagSource[]
+}
+
 export interface ExtractRequest {
   message: string
 }

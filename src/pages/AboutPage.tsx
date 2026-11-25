@@ -10,7 +10,7 @@ const MILESTONES = [
   { color: 'green', content: 'M3 SSE 流式输出与停止生成 · 已完成' },
   { color: 'green', content: 'M4 结构化信息抽取 · 已完成' },
   { color: 'green', content: 'M5 模型工具调用 · 已完成' },
-  { color: 'blue', content: 'M6 RAG 知识检索 · 规划中' },
+  { color: 'green', content: 'M6 RAG 知识检索 · 已接入' },
   { color: 'gray', content: 'M7 MCP 工具接入 · 待开始' },
 ]
 
@@ -21,7 +21,7 @@ export default function AboutPage() {
         <Tag color="blue">Polaris AI</Tag>
         <Typography.Title level={2}>北极星</Typography.Title>
         <Typography.Paragraph type="secondary">
-          基于 Spring AI 的个人实验项目，已跑通多轮流式对话、结构化抽取和模型工具调用；后续将继续接入 RAG 与 MCP。
+          基于 Spring AI 的个人实验项目，已跑通多轮流式对话、结构化抽取、模型工具调用与 RAG 知识库问答；后续将继续接入 MCP。
         </Typography.Paragraph>
       </div>
 
@@ -94,13 +94,18 @@ export default function AboutPage() {
                 label: 'POST /api/chat/extract',
                 children: '无记忆的结构化抽取，返回姓名、年龄、城市和职业字段。',
               },
+              {
+                key: 'rag',
+                label: 'POST /api/rag/chat',
+                children: '无记忆的同步知识库问答，请求仅含 message，响应 { content, sources }；展示回答与检索来源。',
+              },
             ]}
           />
         </Card>
 
         <Card title="后续计划">
           <Typography.Paragraph type="secondary" className="about-last">
-            下一阶段先接入 RAG 知识检索，再评估 MCP 工具接入。新模块完成后会在此更新进度与接口状态。
+            RAG 知识库问答已完成接口接入与页面联调；下一阶段评估 MCP 工具接入。
           </Typography.Paragraph>
         </Card>
       </Space>

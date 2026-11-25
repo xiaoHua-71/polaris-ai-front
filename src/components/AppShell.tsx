@@ -3,6 +3,7 @@ import {
   CommentOutlined,
   FileSearchOutlined,
   InfoCircleOutlined,
+  ReadOutlined,
   ToolOutlined,
 } from '@ant-design/icons'
 import { Layout, Menu, Typography } from 'antd'
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { key: '/', icon: <CommentOutlined />, label: '对话' },
   { key: '/tools', icon: <ToolOutlined />, label: '工具对话' },
   { key: '/extract', icon: <FileSearchOutlined />, label: '结构化抽取' },
+  { key: '/rag', icon: <ReadOutlined />, label: '知识库问答' },
   { key: '/about', icon: <InfoCircleOutlined />, label: '关于' },
 ]
 
