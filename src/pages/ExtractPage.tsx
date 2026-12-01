@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Alert, Button, Card, Descriptions, Input, Space, Typography } from 'antd'
 import { FileSearchOutlined } from '@ant-design/icons'
 import { postExtract } from '@/api/chat'
-import { ApiError, toErrorMessage } from '@/api/client'
+import { describeError } from '@/api/client'
+import type { ErrorDetails } from '@/api/client'
 import type { ExtractedPerson } from '@/types/api'
 
 const SAMPLES = [
@@ -19,7 +20,7 @@ export default function ExtractPage() {
   const [message, setMessage] = useState('')
   const [result, setResult] = useState<ExtractedPerson | null>(null)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ErrorDetails | null>(null)
 
   const submit = async (content = message) => {
     const text = content.trim()
@@ -31,17 +32,7 @@ export default function ExtractPage() {
     try {
       setResult(await postExtract({ message: text }))
     } catch (requestError) {
-      if (requestError instanceof ApiError && requestError.status === 422) {
-        setError('模型输出无法解析，或没有抽取到任何字段（HTTP 422）')
-      } else if (requestError instanceof ApiError && requestError.status === 400) {
-        setError('输入不能为空，且长度不能超过 2000 字符（HTTP 400）')
-      } else if (requestError instanceof ApiError && requestError.status === 500) {
-        setError('抽取请求失败，请稍后重试（HTTP 500）')
-      } else if (requestError instanceof ApiError && requestError.status) {
-        setError(`抽取请求失败（HTTP ${requestError.status}）`)
-      } else {
-        setError(toErrorMessage(requestError))
-      }
+      setError(describeError(requestError))
     } finally {
       setLoading(false)
     }
@@ -94,7 +85,7 @@ export default function ExtractPage() {
           showIcon
           closable
           message="抽取失败"
-          description={error}
+          description={<ErrorDescription message={error.message} traceId={error.traceId} />}
           onClose={() => setError(null)}
         />
       )}
@@ -116,5 +107,14 @@ export default function ExtractPage() {
         </Card>
       )}
     </section>
+  )
+}
+
+function ErrorDescription({ message, traceId }: { message: string; traceId?: string }) {
+  return (
+    <>
+      <div>{message}</div>
+      {traceId && <Typography.Text type="secondary" className="error-trace-id">traceId: {traceId}</Typography.Text>}
+    </>
   )
 }

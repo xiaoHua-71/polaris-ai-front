@@ -364,6 +364,13 @@ body {
   margin: 0 0 12px;
 }
 
+.error-trace-id {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 .rag-sources {
   margin-top: 14px;
   padding-top: 12px;

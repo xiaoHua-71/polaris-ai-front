@@ -1,4 +1,4 @@
-import { ApiError } from '@/api/client'
+import { ApiError, extractApiError } from '@/api/client'
 import type {
   ChatRequest,
   ChatStreamDelta,
@@ -36,7 +36,21 @@ export async function postChatStream(
   }
 
   if (!response.ok) {
-    throw new ApiError(`请求失败（HTTP ${response.status}）`, response.status)
+    let detail = null
+    try {
+      detail = extractApiError(await response.json())
+    } catch {
+      // Non-JSON error responses retain the HTTP status fallback below.
+    }
+    const message = detail?.message ?? (response.status === 502
+      ? '无法连接后端服务，请确认 http://localhost:8103 已启动'
+      : `请求失败（HTTP ${response.status}）`)
+    throw new ApiError(
+      message,
+      response.status,
+      detail?.code,
+      detail?.traceId ?? undefined,
+    )
   }
   if (!response.body) {
     throw new ApiError('当前浏览器不支持流式响应')

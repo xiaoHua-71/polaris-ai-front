@@ -3,6 +3,12 @@ export interface HelloResponse {
   message: string
 }
 
+export interface ApiErrorResponse {
+  code: string
+  message: string
+  traceId?: string | null
+}
+
 export interface ChatRequest {
   message: string
   conversationId: string

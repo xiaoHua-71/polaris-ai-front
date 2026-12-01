@@ -4,6 +4,8 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ClearOutlined, ReadOutlined, RobotOutlined, SendOutlined, UserOutlined } from '@ant-design/icons'
 import { postRagChat } from '@/api/chat'
+import { describeError } from '@/api/client'
+import type { ErrorDetails } from '@/api/client'
 import type { RagSource } from '@/types/api'
 
 interface RagMessage {
@@ -13,13 +15,11 @@ interface RagMessage {
   sources?: RagSource[]
 }
 
-const friendlyError = '知识库问答暂时不可用，请稍后重试或检查后端服务。你的问题已保留在输入框中。'
-
 export default function RagChatPage() {
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<RagMessage[]>([])
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ErrorDetails | null>(null)
   const streamRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function RagChatPage() {
     const message = draft.trim()
     if (!message || sending) return
     setSending(true)
-    setError('')
+    setError(null)
     try {
       const response = await postRagChat({ message })
       setMessages((current) => [
@@ -40,8 +40,8 @@ export default function RagChatPage() {
         { id: crypto.randomUUID(), role: 'assistant', content: response.content ?? '', sources: response.sources ?? [] },
       ])
       setDraft('')
-    } catch {
-      setError(friendlyError)
+    } catch (requestError) {
+      setError(describeError(requestError))
     } finally {
       setSending(false)
     }
@@ -57,7 +57,7 @@ export default function RagChatPage() {
           </Typography.Text>
         </div>
         {messages.length > 0 && (
-          <Button icon={<ClearOutlined />} disabled={sending} onClick={() => { setMessages([]); setError('') }}>
+          <Button icon={<ClearOutlined />} disabled={sending} onClick={() => { setMessages([]); setError(null) }}>
             清空对话
           </Button>
         )}
@@ -109,7 +109,17 @@ export default function RagChatPage() {
         {sending && <div className="rag-loading"><span className="typing-dot" /><Typography.Text type="secondary">检索并生成中…</Typography.Text></div>}
       </div>
 
-      {error && <Alert className="chat-error" type="error" showIcon closable message="请求失败" description={error} onClose={() => setError('')} />}
+      {error && (
+        <Alert
+          className="chat-error"
+          type="error"
+          showIcon
+          closable
+          message="请求失败"
+          description={<ErrorDescription message={error.message} traceId={error.traceId} />}
+          onClose={() => setError(null)}
+        />
+      )}
 
       <div className="chat-composer">
         <Input.TextArea
@@ -129,5 +139,14 @@ export default function RagChatPage() {
         </div>
       </div>
     </section>
+  )
+}
+
+function ErrorDescription({ message, traceId }: { message: string; traceId?: string }) {
+  return (
+    <>
+      <div>{message}</div>
+      {traceId && <Typography.Text type="secondary" className="error-trace-id">traceId: {traceId}</Typography.Text>}
+    </>
   )
 }

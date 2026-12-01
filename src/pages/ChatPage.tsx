@@ -112,7 +112,7 @@ export default function ChatPage() {
           showIcon
           closable
           message="请求失败"
-          description={error}
+          description={<ErrorDescription message={error.message} traceId={error.traceId} />}
           onClose={dismissError}
         />
       )}
@@ -145,5 +145,14 @@ export default function ChatPage() {
         </div>
       </div>
     </section>
+  )
+}
+
+function ErrorDescription({ message, traceId }: { message: string; traceId?: string }) {
+  return (
+    <>
+      <div>{message}</div>
+      {traceId && <Typography.Text type="secondary" className="error-trace-id">traceId: {traceId}</Typography.Text>}
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { postChatStream } from '@/api/chatStream'
-import { toErrorMessage } from '@/api/client'
+import { describeError } from '@/api/client'
+import type { ErrorDetails } from '@/api/client'
 import type { ChatMessage, ChatRole } from '@/types/api'
 
 const STORAGE_KEY = 'polaris-ai-chat'
@@ -53,7 +54,7 @@ interface ChatState {
   conversationId: string
   messages: ChatMessage[]
   sending: boolean
-  error: string | null
+  error: ErrorDetails | null
   send: (content: string) => Promise<void>
   stop: () => void
   newConversation: () => void
@@ -97,13 +98,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
           },
           onDone: () => {},
           onError: (message) => {
-            if (!abort.signal.aborted) set({ error: message })
+            if (!abort.signal.aborted) set({ error: { message } })
           },
         },
         abort.signal,
       )
     } catch (error) {
-      if (!abort.signal.aborted) set({ error: toErrorMessage(error) })
+      if (!abort.signal.aborted) set({ error: describeError(error) })
     } finally {
       if (activeAbort === abort) {
         const currentMessages = get().messages.filter(

@@ -1,12 +1,17 @@
 import axios from 'axios'
+import type { ApiErrorResponse } from '@/types/api'
 
 export class ApiError extends Error {
   readonly status?: number
+  readonly code?: string
+  readonly traceId?: string
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, code?: string, traceId?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
+    this.traceId = traceId ?? undefined
   }
 }
 
@@ -28,20 +33,44 @@ function extractMessage(data: unknown): string | null {
   return null
 }
 
+export function extractApiError(data: unknown): ApiErrorResponse | null {
+  if (!data || typeof data !== 'object') return null
+  const record = data as Record<string, unknown>
+  if (typeof record.message !== 'string') return null
+  return {
+    code: typeof record.code === 'string' ? record.code : 'UNKNOWN',
+    message: record.message,
+    traceId: typeof record.traceId === 'string' ? record.traceId : null,
+  }
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const status: number | undefined = error.response?.status
-    const detail = extractMessage(error.response?.data)
-    const fallback = error.response
-      ? `请求失败（HTTP ${status ?? '未知'}）`
-      : '无法连接后端服务，请确认 http://localhost:8103 已启动'
-    return Promise.reject(new ApiError(detail ?? fallback, status))
+    const apiError = extractApiError(error.response?.data)
+    const detail = apiError?.message ?? extractMessage(error.response?.data)
+    const backendUnavailable = status === 502 && !detail
+    const fallback = backendUnavailable || !error.response
+      ? '无法连接后端服务，请确认 http://localhost:8103 已启动'
+      : `请求失败（HTTP ${status ?? '未知'}）`
+    return Promise.reject(new ApiError(detail ?? fallback, status, apiError?.code, apiError?.traceId ?? undefined))
   },
 )
 
+export interface ErrorDetails {
+  message: string
+  traceId?: string
+  code?: string
+}
+
+export function describeError(error: unknown): ErrorDetails {
+  if (error instanceof ApiError) {
+    return { message: error.message, traceId: error.traceId, code: error.code }
+  }
+  return { message: error instanceof Error ? error.message : '发生未知错误' }
+}
+
 export function toErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message
-  if (error instanceof Error) return error.message
-  return '发生未知错误'
+  return describeError(error).message
 }

@@ -9,7 +9,8 @@ import {
   UserOutlined,
 } from '@ant-design/icons'
 import { postChatTools } from '@/api/chat'
-import { ApiError, toErrorMessage } from '@/api/client'
+import { describeError } from '@/api/client'
+import type { ErrorDetails } from '@/api/client'
 import type { ChatRole } from '@/types/api'
 
 const SUGGESTIONS = [
@@ -31,22 +32,12 @@ function createMessage(role: ChatRole, content: string): Message {
   return { id: `${role}-${Date.now()}-${messageSeq}`, role, content }
 }
 
-function getRequestErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.status) {
-    if (error.status === 400) return '输入不能为空或过长，请检查后重试（HTTP 400）'
-    if (error.status === 422) return '请求未能处理，请修改问题后重试（HTTP 422）'
-    if (error.status === 500) return '工具对话请求失败，请稍后重试（HTTP 500）'
-    return `工具对话请求失败（HTTP ${error.status}）`
-  }
-  return toErrorMessage(error)
-}
-
 export default function ToolChatPage() {
   const [conversationId, setConversationId] = useState(() => crypto.randomUUID())
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ErrorDetails | null>(null)
   const streamRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -65,7 +56,7 @@ export default function ToolChatPage() {
       const { content: answer } = await postChatTools({ message: text, conversationId })
       setMessages((prev) => [...prev, createMessage('assistant', answer)])
     } catch (requestError) {
-      setError(getRequestErrorMessage(requestError))
+      setError(describeError(requestError))
     } finally {
       setSending(false)
     }
@@ -161,7 +152,7 @@ export default function ToolChatPage() {
           showIcon
           closable
           message="请求失败"
-          description={error}
+          description={<ErrorDescription message={error.message} traceId={error.traceId} />}
           onClose={() => setError(null)}
         />
       )}
@@ -195,5 +186,14 @@ export default function ToolChatPage() {
         </div>
       </div>
     </section>
+  )
+}
+
+function ErrorDescription({ message, traceId }: { message: string; traceId?: string }) {
+  return (
+    <>
+      <div>{message}</div>
+      {traceId && <Typography.Text type="secondary" className="error-trace-id">traceId: {traceId}</Typography.Text>}
+    </>
   )
 }
