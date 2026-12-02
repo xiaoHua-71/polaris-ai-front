@@ -523,6 +523,154 @@ body {
   margin-bottom: 0;
 }
 
+.mcp-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(940px, 100%);
+  margin: 0 auto;
+  padding: 24px 24px 32px;
+  overflow-y: auto;
+}
+
+.mcp-error {
+  margin: 16px 0 0;
+}
+
+.mcp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 48px 0;
+}
+
+.mcp-empty .ant-empty-image {
+  height: auto;
+}
+
+.mcp-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: #eef1ff;
+  color: #4d6bfe;
+  font-size: 26px;
+}
+
+.mcp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.mcp-card {
+  box-shadow: 0 4px 16px rgba(24, 39, 75, 0.04);
+}
+
+.mcp-instructions {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.mcp-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mcp-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.mcp-tool:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.mcp-tool-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mcp-tool-head > .ant-typography:first-child {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.mcp-tool-desc {
+  font-size: 13px;
+}
+
+.mcp-tool-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+  flex: 1;
+}
+
+.mcp-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #5f6b7c;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.mcp-field-label .ant-tag {
+  margin-inline-end: 0;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.mcp-tool-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mcp-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mcp-result-text {
+  background: #f6f8fb;
+  color: #3c4657;
+}
+
+.mcp-log-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 @keyframes rise {
   from {
     opacity: 0;

@@ -10,8 +10,10 @@ const MILESTONES = [
   { color: 'green', content: 'M3 SSE 流式输出与停止生成 · 已完成' },
   { color: 'green', content: 'M4 结构化信息抽取 · 已完成' },
   { color: 'green', content: 'M5 模型工具调用 · 已完成' },
-  { color: 'green', content: 'M6 RAG 知识检索 · 已接入' },
-  { color: 'gray', content: 'M7 MCP 工具接入 · 待开始' },
+  { color: 'green', content: 'M6 RAG 知识检索 · 已完成' },
+  { color: 'green', content: 'M7 MCP 服务端 · 已完成' },
+  { color: 'green', content: 'M8 错误响应与可观测性 · 已完成' },
+  { color: 'green', content: 'M9 前端演示 · 已完成' },
 ]
 
 export default function AboutPage() {
@@ -21,7 +23,7 @@ export default function AboutPage() {
         <Tag color="blue">Polaris AI</Tag>
         <Typography.Title level={2}>北极星</Typography.Title>
         <Typography.Paragraph type="secondary">
-          基于 Spring AI 的个人实验项目，已跑通多轮流式对话、结构化抽取、模型工具调用与 RAG 知识库问答；后续将继续接入 MCP。
+          基于 Spring AI 的个人实验项目，已跑通多轮流式对话、结构化抽取、模型工具调用、RAG 知识库问答与 MCP 协议端点。
         </Typography.Paragraph>
       </div>
 
@@ -99,13 +101,18 @@ export default function AboutPage() {
                 label: 'POST /api/rag/chat',
                 children: '无记忆的同步知识库问答，请求仅含 message，响应 { content, sources }；展示回答与检索来源。',
               },
+              {
+                key: 'mcp',
+                label: 'POST /api/mcp',
+                children: 'MCP streamable HTTP（JSON-RPC 2.0）端点；页面直接完成 initialize / tools/list / tools/call，并展示原始交换日志。',
+              },
             ]}
           />
         </Card>
 
         <Card title="后续计划">
           <Typography.Paragraph type="secondary" className="about-last">
-            RAG 知识库问答已完成接口接入与页面联调；下一阶段评估 MCP 工具接入。
+            M0–M9 已全部完成：后端提供对话、记忆、流式、结构化、工具、RAG、MCP 与可观测性能力，前端为各能力提供最小验证页面。后续可选方向包括鉴权、记忆清理、检索 rerank 与分布式 tracing。
           </Typography.Paragraph>
         </Card>
       </Space>

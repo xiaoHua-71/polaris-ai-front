@@ -5,6 +5,7 @@ import ChatPage from '@/pages/ChatPage'
 import ExtractPage from '@/pages/ExtractPage'
 import ToolChatPage from '@/pages/ToolChatPage'
 import RagChatPage from '@/pages/RagChatPage'
+import McpPage from '@/pages/McpPage'
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="tools" element={<ToolChatPage />} />
         <Route path="extract" element={<ExtractPage />} />
         <Route path="rag" element={<RagChatPage />} />
+        <Route path="mcp" element={<McpPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -1,4 +1,5 @@
 import {
+  ApiOutlined,
   CompassOutlined,
   CommentOutlined,
   FileSearchOutlined,
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { key: '/tools', icon: <ToolOutlined />, label: '工具对话' },
   { key: '/extract', icon: <FileSearchOutlined />, label: '结构化抽取' },
   { key: '/rag', icon: <ReadOutlined />, label: '知识库问答' },
+  { key: '/mcp', icon: <ApiOutlined />, label: 'MCP' },
   { key: '/about', icon: <InfoCircleOutlined />, label: '关于' },
 ]
 

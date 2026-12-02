@@ -54,7 +54,8 @@ polaris-ai-front
 │   ├── api
 │   │   ├── client.ts          # Axios 实例、统一错误、baseURL=/api
 │   │   ├── chat.ts            # /hello、/chat、/chat/tools、/chat/extract、/rag/chat 封装
-│   │   └── chatStream.ts      # /chat/stream SSE 流式接口
+│   │   ├── chatStream.ts      # /chat/stream SSE 流式接口
+│   │   └── mcp.ts             # /api/mcp MCP streamable HTTP（JSON-RPC 2.0）客户端
 │   ├── components
 │   │   ├── AppShell.tsx       # 顶栏、导航、页脚
 │   │   └── BackendStatus.tsx  # 后端连通性检测
@@ -63,6 +64,7 @@ polaris-ai-front
 │   │   ├── ToolChatPage.tsx   # 工具对话页（同步）
 │   │   ├── ExtractPage.tsx    # 结构化抽取页
 │   │   ├── RagChatPage.tsx    # RAG 知识库问答页
+│   │   ├── McpPage.tsx        # MCP 工具调用页（initialize/list/call + 原始日志）
 │   │   └── AboutPage.tsx      # 项目进度与技术栈
 │   ├── stores
 │   │   └── chatStore.ts       # 会话 ID、消息持久化、流状态与取消
@@ -89,6 +91,7 @@ POST /api/chat/tools -> { "content": "..." }     // 工具对话，请求同上
 POST /api/chat/extract -> { "name": ..., "age": ..., "city": ..., "occupation": ... }
                                                     // 无记忆；400 参数错误，422 解析失败/全空
 POST /api/rag/chat -> { "content": "...", "sources": [...] } // 无记忆；请求仅含 message
+POST /api/mcp     -> MCP streamable HTTP（JSON-RPC 2.0）     // initialize / tools/list / tools/call
 ```
 
 前端为每个会话维护稳定的 `conversationId`，并在本地保存已展示消息；刷新后恢复当前会话。发送过程中可停止生成，停止后保留已收到的部分文本。assistant 回复按 Markdown/GFM 渲染；流式主链路使用原生 `fetch` + `ReadableStream`。
@@ -102,8 +105,9 @@ POST /api/rag/chat -> { "content": "...", "sources": [...] } // 无记忆；请�
 - ✅ 结构化抽取：`POST /api/chat/extract`，字段展示 + 原始 JSON + 400/422 中文提示
 - ✅ 工具对话：`POST /api/chat/tools`，模型自主调用时间 / 计算工具
 - ✅ RAG 知识库问答：`POST /api/rag/chat`，同步回答 + 检索来源；无多轮记忆
+- ✅ MCP 工具调用：`POST /api/mcp`，浏览器原生 fetch 完成 initialize / tools/list / tools/call，展示原始 JSON-RPC 交换日志
+- ✅ 错误响应与可观测性：统一错误体 `{code,message,traceId}` 展示（M8）
 - ✅ 后端连通性状态灯：调用 `GET /api/hello`
-- ⬜ MCP 页面（依赖后端 M7）
 
 ## M4 / M5 页面验收
 
